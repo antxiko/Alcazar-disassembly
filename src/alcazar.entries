@@ -1,0 +1,33 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+#
+# Cada uno lleva escrito POR QUE hace falta.
+
+# El arranque: la cabecera da INIT en 0x800C.
+0x800C   # INIT
+
+# La interrupcion: el arranque pone "jp 0x91D9" en H.KEYI (0x8025-0x802D).
+0x91D9   # interrupcion
+
+# La tabla de 8 saltos cortos de 0x8EAD: 0x8E9C salta con jp (iy) a 0x8EAD + 2*((A>>4)&7).
+0x8EAD   # orden 0x
+0x8EAF   # orden 1x
+0x8EB1   # orden 2x
+0x8EB3   # orden 3x
+0x8EB5   # orden 4x
+0x8EB7   # orden 5x
+0x8EB9   # orden 6x
+0x8EBB   # orden 7x
+
+# La tabla de 0x8FE8 (6 x {byte, direccion}) que recorre 0x8FC3 y salta con jp (hl).
+0x8FFA   # 0x80
+0x9002   # 0xA0
+0x900A   # 0xC0
+0x9036   # 0x90
+0x903B   # 0xB0
+0x9040   # 0xD0
+
+# La tabla de 0x8F45 (4 direcciones) de la orden 6x del sonido: 0x8F2F hace push de la direccion y ret.
+0x8F4D   # orden 60
+0x8F8F   # orden 61
+0x8F93   # orden 62
+0x8FA0   # orden 63
