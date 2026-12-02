@@ -90,3 +90,7 @@ demonio persiguiendo, el trono no hace nada. Al sentarse, el borde parpadea y la
 sala, una cada 32 cuadros (`jarras_victoria`, 0xA7BA):
 
 ![](../imagenes/trono.gif)
+
+Los nombres de los demonios, de los objetos y de los colores de los castillos son los del manual del juego (la
+copia en texto de [textfiles.com](https://mirror.cyberbits.eu/textfiles.com/apple/DOCUMENTATION/alcazar.txt));
+lo que hace cada uno sale del código.

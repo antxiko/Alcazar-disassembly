@@ -55,3 +55,12 @@ Se ha buscado texto en toda la ROM con la fuente del juego: solo están los siet
 Todos los bytes de los gráficos comprimidos se leen al jugar, y los 21 efectos de sonido recorren su bloque entero:
 no hay pantallas, dibujos ni sonidos guardados que no salgan. Lo único sin uso es la copia de la tabla de dibujos
 del castillo que queda en la de sprites (ver [Los dibujos](LOS-DIBUJOS.html)).
+
+## Lo que queda abierto
+
+- De dónde viene el código. Los efectos están escritos para un SN76489, el chip de la ColecoVision y de la
+  SG-1000, y el juego no usa la BIOS del MSX; todo apunta a una versión anterior para otra máquina, pero el
+  cartucho no dice cuál.
+- Los dibujos 0x01-0x03 de la tabla de sprites no salen en ninguna de las escenas jugadas, y el 0x08 (la cuerda
+  tendida) se ha leído en el código (0x840F) pero no se ha visto en pantalla.
+- Para qué servían los doce bytes de 0x8AC0: es código válido, pero nada llega a él.

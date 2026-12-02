@@ -90,3 +90,7 @@ throne does nothing. Once he sits down, the border flashes and the genie's jar a
 frames (`jarras_victoria`, 0xA7BA):
 
 ![](imagenes/trono.gif)
+
+The names of the demons, the objects and the castle colours are those of the game's manual (the text copy at
+[textfiles.com](https://mirror.cyberbits.eu/textfiles.com/apple/DOCUMENTATION/alcazar.txt)); what each one does
+comes from the code.
