@@ -219,3 +219,109 @@ if __name__ == "__main__":
     for v, f, b, c in GRAFICOS_ARRANQUE:
         d, fin = descomprime(R, f, b, c)
         print("VRAM 0x%04X  fuente 0x%04X-0x%04X  %d bytes" % (v, f, fin, len(d)))
+
+
+def musica_mapa(r, estado, cuadros):
+    """La musica del mapa (musica_mapa, 0x95B1) leida en Python: desde `estado` (F1D3-F1DA y el contador de
+    cuadros F035), las escrituras al PSG de `cuadros` cuadros: [(cuadro, registro, valor)].
+
+    Cada 16 cuadros, por cada voz (C, B, A): la duracion baja; al acabar, la siguiente nota de la partitura 0x967C,
+    compartida por las tres voces. 0xFF vuelve al principio una altura mas arriba (F1DA, de 0 a 7); 0x80-0x87 es un
+    silencio de n+1; si no, duracion = bits 0-2 + 1 y la altura sube bits 3-7 (con signo). El periodo es 0x3C mas la
+    suma de los intervalos 0x973B hasta esa altura. En el cuadro 15 de cada 16, las voces a punto de acabar callan."""
+    st = dict(estado)
+    part = lambda i: r[0x967C - ORG + i]  # noqa: E731
+    iv = lambda i: r[0x973B - ORG + i]  # noqa: E731
+    out = []
+    for n in range(cuadros):
+        st["F035"] = (st["F035"] + 1) & 0xFF
+        f = st["F035"] & 0x0F
+        if f == 0x0F:
+            for k in range(3):
+                if st["dur"][k] == 1:
+                    out.append((n, 10 - k, 0))
+        elif f == 0:
+            for k in range(3):                       # k = 0: la voz de los registros 4/5 (B = 3)
+                b = 3 - k
+                st["dur"][k] = (st["dur"][k] - 1) & 0xFF
+                if st["dur"][k] != 0 and st["dur"][k] < 0x80:
+                    continue
+                while True:
+                    a = part(st["idx"])
+                    st["idx"] = (st["idx"] + 1) & 0xFF
+                    if a != 0xFF:
+                        break
+                    st["idx"] = 1
+                    st["tr"] = (st["tr"] + 1) & 7
+                    st["alt"][0] = (0x2C - st["tr"]) & 0xFF
+                    st["alt"][1] = (st["alt"][0] - 0x0F) & 0xFF
+                    st["alt"][2] = (st["alt"][1] - 0x10) & 0xFF
+                st["dur"][k] = (a & 7) + 1
+                if (a & 0xF8) == 0x80:
+                    continue
+                salto = (a if a < 0x80 else a - 0x100) >> 3
+                st["alt"][k] = (st["alt"][k] + salto) & 0xFF
+                per = 0x3C
+                for i in range((st["alt"][k] + 1) & 0xFF or 256):
+                    per += iv(i)
+                per &= 0xFFFF
+                reg = 2 * b - 2
+                out += [(n, reg, per & 0xFF), (n, reg + 1, per >> 8), (n, b + 7, r[0x9678 - ORG + b])]
+    return out
+
+
+def estado_musica(mem):
+    """El estado de la musica del mapa en la RAM (para musica_mapa)."""
+    return {"F035": mem[0xF035], "dur": [mem[0xF1D3], mem[0xF1D5], mem[0xF1D7]],
+            "alt": [mem[0xF1D4], mem[0xF1D6], mem[0xF1D8]], "idx": mem[0xF1D9], "tr": mem[0xF1DA]}
+
+
+# los efectos: los que pone el codigo (efecto, efecto_si_libre, F1DB, F1CC, F1E3) y los avisos (0x90D7 + 0x9380)
+EFECTOS = [0x9056, 0x9058, 0x906B, 0x9073, 0x9084, 0x9096, 0x90BA, 0x90CB, 0x90D7, 0x90E5, 0x90F6, 0x9107,
+           0x911F, 0x9137, 0x915A, 0x9169, 0x9175, 0x9183, 0x918F, 0x919B, 0x91A9]
+
+
+def efecto(r, d):
+    """Las ordenes de un efecto (lee_orden, 0x8E61) hasta la espera 0, que calla el canal: [(dir, texto)]."""
+    out = []
+    p = d
+    while p < 0x91C5:
+        a = r[p - ORG]
+        if a >= 0x80:
+            canal = (a >> 5) & 3
+            if a >= 0xE0 and not a & 0x10:
+                out.append((p, "ruido %X" % (a & 0x0F)))
+                p += 1
+            elif a & 0x10:
+                out.append((p, "volumen canal %d = %d" % (canal, a & 0x0F)))
+                p += 1
+            else:
+                per = (a & 0x0F) | (r[p + 1 - ORG] << 4)
+                out.append((p, "tono canal %d = %d" % (canal, per)))
+                p += 2
+            continue
+        x = (a >> 4) & 7
+        if x == 0:
+            n = r[p + 1 - ORG]
+            out.append((p, "espera %d" % n))
+            if n == 0:
+                return out
+            p += 2
+        elif x == 1:
+            out.append((p, "vueltas %d" % (a & 0x0F)))
+            p += 1
+        elif x == 2:
+            out.append((p, "atras %d" % r[p + 1 - ORG]))
+            p += 2
+        elif x in (3, 4, 5):
+            out.append((p, "desliza %d: %d %d" % (x, a & 0x0F, r[p + 1 - ORG])))
+            p += 2
+        elif x == 6:
+            k = a & 0x0F
+            n = {0: 1, 1: 2, 2: 2, 3: 4}[k]
+            out.append((p, ["zumbido de las moscas", "mezclador", "periodo de ruido", "envolvente"][k]))
+            p += n
+        else:
+            out.append((p, "ruido al azar"))
+            p += 1
+    raise ValueError("el efecto 0x%04X se sale del bloque" % d)

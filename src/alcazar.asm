@@ -2194,7 +2194,7 @@ L_8FD1:
 	inc iy		;8fd8
 	inc iy		;8fda
 	djnz L_8FD1		;8fdc
-	jp L_9050		;8fde   ; ninguna: no hace nada
+	jp L_9050		;8fde   ; ninguna (el ruido 0xEn y su volumen 0xFn): no hace nada
 L_8FE1:
 	ld l,(iy+001h)		;8fe1
 	ld h,(iy+002h)		;8fe4
@@ -2213,7 +2213,7 @@ DATA_tabla_sn76489:
 ; ======================================================================
 
 
-tono_a:		; 0x8n: tono del canal A (R0/R1)
+tono_a:		; 0x8n: tono del canal A (R0/R1); ningun efecto usa el canal 0
 	ld a,000h		;8ffa
 	call tono_ay		;8ffc
 	jp L_9050		;8fff
@@ -2248,7 +2248,7 @@ tono_ay:		; El periodo de 10 bits del SN76489 (n bajo + 6 altos en D) a los dos 
 	ld a,d			;9032   ; lo que queda de D
 	out (0a1h),a		;9033   ; al AY
 	ret			;9035   ; ya
-volumen_a:		; 0x9n: volumen del canal A (R8)
+volumen_a:		; 0x9n: volumen del canal A (R8); ningun efecto usa el canal 0
 	ld a,008h		;9036
 	jp volumen_ay		;9038
 volumen_b:		; 0xBn: volumen del canal B (R9)

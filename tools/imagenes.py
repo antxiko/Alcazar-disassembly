@@ -156,6 +156,18 @@ def main():
         h.cuadros(10)
         foto(h).crop((190, 136, 350, 256)).save(os.path.join(out, "suelo_%s.png" % nom))
 
+    # pisar una trampilla (estado 4, se pierde un explorador), una alfombra (otra habitacion) y llegar al trono
+    for nom, suelo, tipo, n in (("trampilla", 0x21, 0, 300), ("alfombra", 0x22, 0, 200), ("trono", 0, 9, 420)):
+        h = pickle.loads(base)
+        for i in range(12):
+            h.mem[0xF181 + 4 * i:0xF185 + 4 * i] = bytes(4)
+        if tipo:
+            h.mem[0xF181:0xF185] = bytes([tipo, h.mem[0xF07C], 1, 0])
+        h.mem[0xF151 + h.mem[0xF07C]] = suelo
+        h.mem[0xF034] = 0xFF
+        h.cuadros(10)
+        gif(h, os.path.join(out, "%s.gif" % nom), [([], 20), (["abajo"], 100), ([], n - 100)])
+
     h = pickle.loads(base)
     h.mem[0xF081] = 7                                   # una pistola con 6 balas en la mano
     pon_demonio(h, 3, persigue=True)

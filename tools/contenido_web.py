@@ -49,7 +49,7 @@ PORTADA = {
                "Cartucho de <b>16 KB</b> (cabecera en 0x8000)",
                "<b>MSX</b>", "Volcado <b>80767603...</b>"],
         aviso="<b>Aqu&iacute; no hay capturas.</b> Cada imagen sale de <b>ejecutar la ROM</b> en un Z80 escrito en "
-              "Python; el mapa del reino se ha cotejado con openMSX.",
+              "Python; t&iacute;tulo, mapa y habitaciones, cotejados con la VRAM de openMSX.",
     ),
     "en": dict(
         titulo="Alcazar - The Forgotten Fortress - commented disassembly",
@@ -60,7 +60,7 @@ PORTADA = {
                "<b>16 KB</b> cartridge (header at 0x8000)",
                "<b>MSX</b>", "Dump <b>80767603...</b>"],
         aviso="<b>There are no screenshots here.</b> Every picture comes from <b>running the ROM</b> on a Z80 "
-              "written in Python; the kingdom map has been checked against openMSX.",
+              "written in Python; title, map and rooms, checked against openMSX's VRAM.",
     ),
 }
 

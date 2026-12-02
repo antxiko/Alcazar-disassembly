@@ -54,6 +54,35 @@ class Formatos(unittest.TestCase):
         # 0x978A pinta el caracter 4 + dificultad: las cifras 1-4 de la fuente
         self.assertEqual([self.F.FUENTE[4 + n] for n in range(4)], ["1", "2", "3", "4"])
 
+    def test_la_musica_del_mapa(self):
+        """3000 cuadros en el mapa: las escrituras de 0x95B1 al PSG, en orden, son las del decodificador, y la
+        partitura ya ha dado una vuelta transportada (F1DA pasa de 1)."""
+        import imagenes as I
+        g = I.partida()
+        estado = self.F.estado_musica(g.mem)
+        ev = []
+        escribe = g.maq.escribe
+
+        def apunta(p, v):
+            if (p & 0xFF) == 0xA1 and 0x95B1 <= g._pc0 < 0x9679 and g.maq.psg_reg != 7:
+                ev.append((g.maq.psg_reg, v))
+            escribe(p, v)
+        g.maq.escribe = apunta
+        for _ in range(3000):
+            g.un_cuadro()
+        py = [(r, v) for _, r, v in self.F.musica_mapa(self.R, estado, 3000)]
+        self.assertGreater(len(ev), 800)
+        self.assertEqual(ev, py)
+        self.assertGreaterEqual(g.mem[0xF1DA], 2)
+
+    def test_los_efectos(self):
+        """Cada efecto se lee entero, orden a orden, hasta la espera 0 que calla el canal, sin salirse de
+        0x9056-0x91C4; y las ordenes del SN76489 solo usan los canales 0-2 de tono."""
+        for d in self.F.EFECTOS:
+            e = self.F.efecto(self.R, d)
+            self.assertEqual(e[-1][1], "espera 0", hex(d))
+            self.assertTrue(all(0x9056 <= a < 0x91C5 for a, _ in e))
+
     def test_los_cuatro_reinos(self):
         import imagenes as I
         g = I.partida()

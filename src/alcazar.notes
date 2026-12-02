@@ -572,9 +572,9 @@ L 0x8FA0 orden_envolvente          0x63 a b c: envolvente (R11, R12, R13) y el c
 L 0x8FC3 sn76489_al_ay             Hace en el AY una orden del SN76489 (E nibble alto: canal y tipo; D: dato)
 C 0x8FC9 el tipo de orden...
 C 0x8FCB ...en la tabla de 6 (0x8FE8)
-C 0x8FDE ninguna: no hace nada
+C 0x8FDE ninguna (el ruido 0xEn y su volumen 0xFn): no hace nada
 D 0x8FE8 0x8FFA tabla_sn76489     Orden del SN76489 -> rutina: 0x80/0xA0/0xC0 tono de los canales 0-2, 0x90/0xB0/0xD0 volumen
-L 0x8FFA tono_a                    0x8n: tono del canal A (R0/R1)
+L 0x8FFA tono_a                    0x8n: tono del canal A (R0/R1); ningun efecto usa el canal 0
 L 0x9002 tono_b                    0xAn: tono del canal B (R2/R3)
 L 0x900A tono_c                    0xCn: tono del canal C (R4/R5)
 L 0x9012 tono_ay                   El periodo de 10 bits del SN76489 (n bajo + 6 altos en D) a los dos registros del AY
@@ -583,7 +583,7 @@ C 0x9015 los 4 bits bajos...
 C 0x9018 ...y los 4 de D que bajan al byte fino
 C 0x902A juntos, al registro fino
 C 0x902E y el resto al grueso
-L 0x9036 volumen_a                 0x9n: volumen del canal A (R8)
+L 0x9036 volumen_a                 0x9n: volumen del canal A (R8); ningun efecto usa el canal 0
 L 0x903B volumen_b                 0xBn: volumen del canal B (R9)
 L 0x9040 volumen_c                 0xDn: volumen del canal C (R10)
 L 0x9042 volumen_ay                El SN76489 atenua (0 = fuerte) y el AY amplifica: 15 - n

@@ -86,6 +86,11 @@ En `tools/`:
 - `alca_run.py` ejecuta el cartucho entero en un Z80 escrito en Python (`z80run.py`), con la entrada de la
   interrupción de la BIOS puesta como código Z80 y los ciclos de cada instrucción contados (`ciclos.py`). En
   reposo ejecuta las mismas 721 direcciones del cartucho que openMSX.
-- `imagenes.py` saca todas las imágenes de esta web de ahí.
+- `imagenes.py` saca todas las imágenes de esta web de ahí, y `dibujos.py` las hojas de dibujos con quién los pone.
+- `coteja_omsx.py`, con los volcados de `omsx_vuelca.tcl` en openMSX (VG-8020), coteja contra openMSX la VRAM entera
+  del título (0 bytes distintos de 16.384), el mapa del reino (0 casillas de 768) y una habitación de castillo
+  (0 casillas de 768 y 0 bytes de patrones de 6.144).
+- `formatos.py` lee los gráficos comprimidos, los cuadros, los cuatro reinos y los textos; sus tests lo cotejan con
+  la VRAM que deja el propio cartucho.
 - `presupuesto.py`, `densidad.py`, `sin_bautizar.py`, `valida_c.py` y `check_notas.py` son las comprobaciones: ni
   un byte sin asignar, cuánto está comentado, ninguna rutina llamada sin nombre y cada comentario en su instrucción.

@@ -86,6 +86,11 @@ In `tools/`:
 - `alca_run.py` runs the whole cartridge on a Z80 written in Python (`z80run.py`), with the BIOS interrupt entry put
   in as Z80 code and the cycles of every instruction counted (`ciclos.py`). Left idle it executes the same 721
   cartridge addresses as openMSX.
-- `imagenes.py` gets every picture on this site from there.
+- `imagenes.py` gets every picture on this site from there, and `dibujos.py` the sprite sheets with who uses them.
+- `coteja_omsx.py`, with the dumps that `omsx_vuelca.tcl` takes in openMSX (VG-8020), checks against openMSX the whole
+  VRAM of the title (0 bytes different out of 16,384), the kingdom map (0 cells out of 768) and a castle room
+  (0 cells out of 768 and 0 pattern bytes out of 6,144).
+- `formatos.py` reads the compressed graphics, the frames, the four kingdoms and the texts; its tests check it
+  against the VRAM the cartridge itself leaves.
 - `presupuesto.py`, `densidad.py`, `sin_bautizar.py`, `valida_c.py` and `check_notas.py` are the checks: not one
   byte unassigned, how much is commented, no called routine without a name and every comment on its instruction.

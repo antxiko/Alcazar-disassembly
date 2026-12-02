@@ -13,6 +13,10 @@ The title screen only talks about F5. The game also reads:
 On top of that, if nobody touches anything for 0xFF00 frames (about eighteen minutes), the screen goes off by
 itself (`bucle_principal`, 0x805F).
 
+There is nothing else. The keyboard is read in one place only (`lee_teclado`, 0xBF6A, rows 9 to 1: row 0, the
+digits, never), and the key pressed is only compared at 0x8280, 0x82A5, 0x8346, 0x8368 and 0xBF9C: no cheats, no
+test keys. Of the joystick only port 1 and only the first button are read (0xBF4F); the second does nothing.
+
 ## No raft on level 1
 
 When the castles are dealt out, on level 1 every raft is swapped for a gun (0x999F). Without a raft the lake on the
@@ -32,10 +36,23 @@ Two instructions write to addresses inside the cartridge itself:
 - `ld (0x931C),a` at 0x837D, over the `retn` that ends the interrupt;
 - `ld (0x8ED6),a` at 0x92EE, over the `ret` of the sound engine.
 
-On an MSX they do nothing, because the ROM cannot be written, and nothing reads what they try to leave. They are
-leftovers from code that modified itself on some other machine.
+On an MSX they do nothing, because the ROM cannot be written, and nothing reads what they try to leave.
 
 ## Code nobody calls
 
 From 0x8AC0 to 0x8ACB there are twelve bytes of code (`call 0x9241`, a loop of eight `out (0x98)`) that no jump and
 no call ever reach; neither the flow trace nor the coverage in the emulator gets there.
+
+## A channel that never sounds
+
+The engine translates the commands for the SN76489's three tone channels, but none of the 21 effects uses channel 0:
+`tono_a` (0x8FFA) and `volumen_a` (0x9036) never run. The SN76489 noise-channel commands (a 0xE7 at 0x90BF and seven
+0xFn volume commands) do not even have a place in the translation table (0x8FE8): they are read and do nothing. The
+game's noise comes from the engine's own commands, which talk to the AY directly.
+
+## What it does not hide
+
+The whole ROM has been searched for text in the game's font: only the seven frames in [The texts](THE-TEXTS.html) are
+there. Every byte of the compressed graphics is read during play, and the 21 sound effects cover their whole block:
+there are no stored screens, drawings or sounds that never come out. The only unused thing is the copy of the castle
+drawing table left in the sprite table (see [The sprites](THE-SPRITES.html)).

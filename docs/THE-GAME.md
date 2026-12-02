@@ -76,8 +76,17 @@ the player's explorer dies his stays behind too. The carpet takes him to a rando
 (`alfombra_voladora`, 0x8732), and the demons that step on it as well. Every castle also has a bottomless shaft; the
 torches of the rooms next to it burn with a dark flame (`cuadro_juego`, 0x92C4).
 
+Stepping on a trapdoor means falling down the shaft: the game goes to state 4, pulls the explorer towards the middle
+(`hacia_el_centro`, 0x938E) and it costs an explorer in reserve. The carpet, instead, drops him in another room:
+
+![](imagenes/trampilla.gif)
+![](imagenes/alfombra.gif)
+
 ## The end
 
 The throne is in the Alcazar. If the explorer reaches it and no demon is chasing him, the game ends with the victory
 music, which plays more times the higher the level (`toca_explorador`, 0xA75F). With a demon on his heels, the
-throne does nothing.
+throne does nothing. Once he sits down, the border flashes and the genie's jar appears around the room, one every 32
+frames (`jarras_victoria`, 0xA7BA):
+
+![](imagenes/trono.gif)

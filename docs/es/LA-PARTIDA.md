@@ -76,8 +76,17 @@ explorador del jugador también queda el suyo. La alfombra lleva a una habitaci�
 (`alfombra_voladora`, 0x8732), y a los demonios que la pisan, también. En cada castillo hay además un pozo sin
 fondo; las antorchas de las habitaciones de al lado arden con una llama oscura (`cuadro_juego`, 0x92C4).
 
+Pisar una trampilla es caer por el pozo: el juego pasa al estado 4, lleva al explorador hacia el centro
+(`hacia_el_centro`, 0x938E) y cuesta un explorador de reserva. La alfombra, en cambio, lo deja en otra habitación:
+
+![](../imagenes/trampilla.gif)
+![](../imagenes/alfombra.gif)
+
 ## El final
 
 El trono está en el Alcázar. Si el explorador llega a él y ningún demonio le persigue, la partida acaba con la
 música de la victoria, que da más vueltas cuanto más alto es el nivel (`toca_explorador`, 0xA75F). Con algún
-demonio persiguiendo, el trono no hace nada.
+demonio persiguiendo, el trono no hace nada. Al sentarse, el borde parpadea y la jarra del genio aparece por la
+sala, una cada 32 cuadros (`jarras_victoria`, 0xA7BA):
+
+![](../imagenes/trono.gif)
