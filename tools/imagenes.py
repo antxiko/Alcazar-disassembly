@@ -98,15 +98,22 @@ def main():
     g.cuadros(100)
     foto(g).save(os.path.join(out, "titulo.png"))
 
-    # la fuente: los caracteres 0x01-0x26 de la tabla de patrones (0x0000), tal como los sube el arranque
-    from PIL import Image
-    F = Image.new("RGB", (39 * 10 * 4, 10 * 4), (0, 0, 0))
+    # la fuente: los caracteres 0x00-0x26 de la tabla de patrones (0x0000), tal como los sube el arranque, en
+    # rejilla de 13 por fila, cada uno a 4x con su codigo debajo
+    from PIL import Image, ImageDraw, ImageFont
+    letra = ImageFont.truetype("consolab.ttf", 16)
+    cw, ch, por_fila = 56, 66, 13
+    F = Image.new("RGB", (por_fila * cw + 8, 3 * ch + 8), (16, 16, 24))
+    d = ImageDraw.Draw(F)
     for i, c in enumerate(range(0x00, 0x27)):
+        x0, y0 = 8 + (i % por_fila) * cw, 8 + (i // por_fila) * ch
+        d.rectangle([x0 - 2, y0 - 2, x0 + 33, y0 + 33], outline=(70, 70, 90))
         for y in range(8):
             b = g.vdp.vram[c * 8 + y]
             for x in range(8):
                 if b & (0x80 >> x):
-                    F.paste((255, 255, 255), ((i * 10 + x + 1) * 4, (y + 1) * 4, (i * 10 + x + 2) * 4, (y + 2) * 4))
+                    d.rectangle([x0 + x * 4, y0 + y * 4, x0 + x * 4 + 3, y0 + y * 4 + 3], fill=(255, 255, 255))
+        d.text((x0 - 1, y0 + 38), "%02X" % c, font=letra, fill=(150, 190, 255))
     F.save(os.path.join(out, "fuente.png"))
 
     g = partida()

@@ -5,9 +5,9 @@ characters that start-up uploads to the pattern table (0x0000):
 
 ![](imagenes/fuente.png)
 
-From 0x13 to 0x24 are the letters in small capitals, A-Y (K is 0x10 and D is 0x0E). From 0x01 to 0x0F, the few big
-capitals it needs (S, T, A, L, C, D, B) and the digits (1-4 are 0x04-0x07, 8 and 9 are 0x08 and 0x09); the 5 is there
-twice, at 0x02 and at 0x26. 0x0D is the title's "tm". The font is worked out from the texts themselves and
+From 0x13 to 0x24 are the letters in small capitals, A-Y (K is 0x10, D is 0x0E and B is 0x0F). From 0x01 to 0x0F, the few big
+capitals it needs (S, T, A, L, C) and the digits (1-4 are 0x04-0x07, 8 and 9 are 0x08 and 0x09); the 5 is there
+twice, at 0x02 and at 0x26. 0x0D is the title's "tm"; 0x11 and 0x12 are the comma and the full stop, and 0x25 another, thicker full stop. The font is worked out from the texts themselves and
 `tools/formatos.py` reads it (`FUENTE`).
 
 | where | text | frame | what draws it |

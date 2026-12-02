@@ -5,9 +5,9 @@ El juego tiene muy poco texto, todo pintado con caracteres de su propia fuente (
 
 ![](../imagenes/fuente.png)
 
-Del 0x13 al 0x24 van las letras en versalitas, A-Y (la K es el 0x10 y la D el 0x0E). Del 0x01 al 0x0F, las pocas
-mayúsculas grandes que hacen falta (S, T, A, L, C, D, B) y las cifras (1-4 son 0x04-0x07, la 8 y la 9 el 0x08 y el
-0x09); el 5 está dos veces, en 0x02 y en 0x26. El 0x0D es el «tm» del título. La fuente está deducida de los propios
+Del 0x13 al 0x24 van las letras en versalitas, A-Y (la K es el 0x10, la D el 0x0E y la B el 0x0F). Del 0x01 al 0x0F, las pocas
+mayúsculas grandes que hacen falta (S, T, A, L, C) y las cifras (1-4 son 0x04-0x07, la 8 y la 9 el 0x08 y el
+0x09); el 5 está dos veces, en 0x02 y en 0x26. El 0x0D es el «tm» del título; el 0x11 y el 0x12, la coma y el punto, y el 0x25, otro punto más grueso. La fuente está deducida de los propios
 textos y la lee `tools/formatos.py` (`FUENTE`).
 
 | dónde | texto | cuadro | qué lo pinta |
