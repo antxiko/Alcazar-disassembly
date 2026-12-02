@@ -83,6 +83,25 @@ class Formatos(unittest.TestCase):
             self.assertEqual(e[-1][1], "espera 0", hex(d))
             self.assertTrue(all(0x9056 <= a < 0x91C5 for a, _ in e))
 
+    def test_las_habitaciones(self):
+        """0x9DBE (32) y 0x9DDE (48): cada salida lleva a una habitacion del castillo y la de enfrente tiene la vuelta
+        (los pasos de cada bit son la tabla 0xA012); las 4 habitaciones con puerta al reino tienen su bit exterior,
+        el que les quita salidas_al_reino (0xA51A)."""
+        d = [x if x < 128 else x - 256 for x in self.R[0xA012 - 0x8000:0xA01A - 0x8000]]
+        vuelta = {0: 1, 1: 0, 2: 3, 3: 2, 4: 6, 6: 4, 5: 7, 7: 5}
+        exterior = {4: 7, 0x0B: 5, 0x11: 4, 0x1E: 6}
+        for alcazar in (False, True):
+            s = self.F.salidas(self.R, alcazar)
+            self.assertEqual(len(s), 48 if alcazar else 32)
+            for h, b in exterior.items():
+                self.assertTrue(s[h] >> b & 1)
+            for h in range(len(s)):
+                for b in range(8):
+                    if s[h] >> b & 1 and exterior.get(h) != b:
+                        t = h + d[b]
+                        self.assertTrue(0 <= t < len(s), (alcazar, h, b))
+                        self.assertTrue(s[t] >> vuelta[b] & 1, (alcazar, h, b))
+
     def test_los_cuatro_reinos(self):
         import imagenes as I
         g = I.partida()

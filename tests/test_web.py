@@ -178,5 +178,15 @@ class LosDemonios(unittest.TestCase):
                 self.assertEqual(int(celdas[4]), balas[t - 1], "%s tipo %d" % (ruta, t))
 
 
+class LosDibujos(unittest.TestCase):
+    """La pagina de los dibujos nombra los 42 del castillo (0x14-0xB8) con quien los pone."""
+    def test_los_42(self):
+        for ruta in (os.path.join(DOCS, "THE-SPRITES.md"), os.path.join(DOCS, "es", "LOS-DIBUJOS.md")):
+            filas = re.findall(r"^\| 0x([0-9A-F]{2}) \| (.+) \|$", lee_texto(ruta), re.M)
+            castillo = [int(d, 16) for d, q in filas if int(d, 16) >= 0x14]
+            self.assertEqual(castillo, list(range(0x14, 0xB9, 4)), ruta)
+            self.assertTrue(all(q.strip() for _, q in filas))
+
+
 if __name__ == "__main__":
     unittest.main()
