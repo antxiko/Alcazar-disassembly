@@ -8,7 +8,7 @@ El desensamblado comentado de **Alcazar - The Forgotten Fortress** (Activision /
 - **40,1 %** del listado comentado, 542 rutinas y etiquetas, ninguna por debajo del 10 % de comentarios.
 - El listado se reensambla en la ROM original **byte a byte**.
 - Todas las imágenes salen de ejecutar el cartucho en un Z80 escrito en Python (`make imagenes`).
-- No llama a la BIOS ni una vez, guarda los registros del VDP en su propia cabecera y sus efectos están escritos para el chip de sonido SN76489, que traduce al AY del MSX mientras suenan.
+- No llama a la BIOS ni una vez, guarda los registros del VDP en su propia cabecera y sus efectos están escritos para el chip de sonido SN76489 (el de la ColecoVision), que traduce al AY del MSX mientras suenan.
 
 La web: <https://antxiko.github.io/Alcazar-disassembly/es/>
 (en inglés: <https://antxiko.github.io/Alcazar-disassembly/>).

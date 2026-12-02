@@ -59,9 +59,9 @@ drawing table left in the sprite table (see [The sprites](THE-SPRITES.html)).
 
 ## What remains open
 
-- Where the code comes from. The effects are written for an SN76489, the chip of the ColecoVision and the SG-1000,
-  and the game does not use the MSX BIOS; everything points to an earlier version for another machine, but the
-  cartridge does not say which.
+- Where the code comes from. The effects are written for an SN76489, the ColecoVision's sound chip,
+  and the game does not use the MSX BIOS; everything points to the ColecoVision version as its source, but the
+  cartridge does not say so.
 - Drawings 0x01-0x03 of the sprite table do not appear in any of the scenes played, and 0x08 (the rope across the
   bridge) has been read in the code (0x840F) but not seen on screen.
 - What the twelve bytes at 0x8AC0 were for: it is valid code, but nothing reaches it.

@@ -30,8 +30,8 @@ interrupción también cuenta para la suerte.
 
 ## Un chip de sonido que no está
 
-Los efectos están escritos con las órdenes del SN76489, el chip de sonido de Texas Instruments que llevan, por
-ejemplo, la ColecoVision y la Sega SG-1000; el MSX no lo tiene, y el juego traduce cada orden al AY-3-8910 sobre la
+Los efectos están escritos con las órdenes del SN76489, el chip de sonido de Texas Instruments de la ColecoVision;
+el MSX no lo tiene, y el juego traduce cada orden al AY-3-8910 sobre la
 marcha, cambiando de sitio los bits del periodo e invirtiendo el volumen. Ver [El sonido](EL-SONIDO.html).
 
 ## Los gráficos que se giran solos

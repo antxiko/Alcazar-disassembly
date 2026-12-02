@@ -30,8 +30,8 @@ random generator spins while waiting, how long the interrupt takes to arrive als
 
 ## A sound chip that is not there
 
-The effects are written with the commands of the SN76489, the Texas Instruments sound chip found, for instance, in
-the ColecoVision and the Sega SG-1000; the MSX does not have it, and the game translates each command to the
+The effects are written with the commands of the SN76489, the Texas Instruments sound chip of the ColecoVision;
+the MSX does not have it, and the game translates each command to the
 AY-3-8910 on the fly, moving the period bits around and inverting the volume. See [The sound](THE-SOUND.html).
 
 ## Graphics that rotate themselves
