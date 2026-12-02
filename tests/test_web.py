@@ -178,6 +178,16 @@ class LosDemonios(unittest.TestCase):
                 self.assertEqual(int(celdas[4]), balas[t - 1], "%s tipo %d" % (ruta, t))
 
 
+class LasMusicas(unittest.TestCase):
+    """Las dos musicas estan en la pagina del sonido de los dos idiomas, y sus MP3 en docs/audio."""
+    def test_los_dos_mp3(self):
+        for ruta in (os.path.join(DOCS, "THE-SOUND.md"), os.path.join(DOCS, "es", "EL-SONIDO.md")):
+            mp3 = re.findall(r'<audio controls preload="none" src="[^"]*?([^/"]+\.mp3)"', lee_texto(ruta))
+            self.assertEqual(mp3, ["01-mapa.mp3", "02-trono.mp3"], ruta)
+        for f in ("01-mapa.mp3", "02-trono.mp3"):
+            self.assertGreater(os.path.getsize(os.path.join(DOCS, "audio", f)), 50000)
+
+
 class LosDibujos(unittest.TestCase):
     """La pagina de los dibujos nombra los 42 del castillo (0x14-0xB8) con quien los pone."""
     def test_los_42(self):

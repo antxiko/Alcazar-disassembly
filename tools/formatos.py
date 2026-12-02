@@ -229,7 +229,8 @@ def musica_mapa(r, estado, cuadros):
     compartida por las tres voces. 0xFF vuelve al principio una altura mas arriba (F1DA, de 0 a 7); 0x80-0x87 es un
     silencio de n+1; si no, duracion = bits 0-2 + 1 y la altura sube bits 3-7 (con signo). El periodo es 0x3C mas la
     suma de los intervalos 0x973B hasta esa altura. En el cuadro 15 de cada 16, las voces a punto de acabar callan."""
-    st = dict(estado)
+    st = {k: (list(v) if isinstance(v, list) else v) for k, v in estado.items()}
+    vueltas = []                                     # el cuadro de cada 0xFF de la partitura
     part = lambda i: r[0x967C - ORG + i]  # noqa: E731
     iv = lambda i: r[0x973B - ORG + i]  # noqa: E731
     out = []
@@ -252,6 +253,7 @@ def musica_mapa(r, estado, cuadros):
                     if a != 0xFF:
                         break
                     st["idx"] = 1
+                    vueltas.append(n)
                     st["tr"] = (st["tr"] + 1) & 7
                     st["alt"][0] = (0x2C - st["tr"]) & 0xFF
                     st["alt"][1] = (st["alt"][0] - 0x0F) & 0xFF
@@ -267,6 +269,7 @@ def musica_mapa(r, estado, cuadros):
                 per &= 0xFFFF
                 reg = 2 * b - 2
                 out += [(n, reg, per & 0xFF), (n, reg + 1, per >> 8), (n, b + 7, r[0x9678 - ORG + b])]
+    musica_mapa.vueltas = vueltas
     return out
 
 

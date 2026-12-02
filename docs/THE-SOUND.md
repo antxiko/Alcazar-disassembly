@@ -3,6 +3,22 @@
 The MSX has an AY-3-8910 sound chip (the PSG). This game's sound effects, however, are written for another chip,
 Texas Instruments' SN76489, and the game translates them to the AY as they play.
 
+## The two tunes
+
+Played by the cartridge itself in our emulator (`tools/musica.py`: what it writes to the PSG is recorded frame by
+frame and synthesised) and checked against openMSX write by write (`tools/coteja_psg.py`): 0 frames different in
+both.
+
+**The kingdom map.** Two passes of the score and a fade. Each pass is 2,496 frames (41.6 seconds) and goes up a
+step; it takes eight before it repeats whole, about five and a half minutes. Checked over 5,086 frames.
+
+<audio controls preload="none" src="audio/01-mapa.mp3"></audio>
+
+**The throne.** What plays when he sits down: effect 0x91A9, which repeats more times the higher the level (here,
+level 1). Checked over 960 frames.
+
+<audio controls preload="none" src="audio/02-trono.mp3"></audio>
+
 ## The effects: SN76489 commands
 
 There are three effect channels, 8 bytes each, at 0xF1DB (`sonido`, 0x8E20). Each channel reads a list of commands

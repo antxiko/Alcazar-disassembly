@@ -9,6 +9,7 @@ The ROM does not travel with the repository. Put yours in the root as `alcazar.r
     make comprueba  the ROM's sha256
     make densidad   how much is commented, routine by routine
     make imagenes   the pictures of this site, by running the cartridge
+    make musica     the two tunes as MP3, played by the cartridge
     make web        the site, with Jekyll
 
 The listing is `src/alcazar.asm`; `tools/mkasm.py` generates it from the flow trace (`tools/z80trace.py`, with the
@@ -90,6 +91,8 @@ In `tools/`:
 - `coteja_omsx.py`, with the dumps that `omsx_vuelca.tcl` takes in openMSX (VG-8020), checks against openMSX the whole
   VRAM of the title (0 bytes different out of 16,384), the kingdom map (0 cells out of 768) and a castle room
   (0 cells out of 768 and 0 pattern bytes out of 6,144).
+- `musica.py` records what the cartridge writes to the PSG and turns it into MP3; `coteja_psg.py`, with
+  `omsx_psg.tcl` and `omsx_psg_trono.tcl`, checks it against openMSX: 0 frames different in both tunes.
 - `formatos.py` reads the compressed graphics, the frames, the four kingdoms and the texts; its tests check it
   against the VRAM the cartridge itself leaves.
 - `presupuesto.py`, `densidad.py`, `sin_bautizar.py`, `valida_c.py` and `check_notas.py` are the checks: not one

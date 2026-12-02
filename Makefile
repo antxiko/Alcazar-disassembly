@@ -93,6 +93,10 @@ imagenes: $(ROM)
 	$(PYIMG) tools/imagenes.py docs/imagenes
 	$(PYIMG) tools/dibujos.py docs/imagenes
 
+# Las dos musicas, tocadas por el cartucho (tools/musica.py) y en MP3 (necesita lameenc).
+musica: $(ROM)
+	$(PYIMG) tools/musica.py todas docs/audio
+
 # La web: en el repositorio solo van las paginas en markdown; GitHub Pages las
 # convierte con Jekyll (tools/jekyll.py escribe su configuracion y plantillas).
 # La portada la monta make_web.py con lo de tools/contenido_web.py.
@@ -105,4 +109,4 @@ web:
 	$(JEKYLL) build -s docs -d $(WORK)/_site
 	python3 tools/check_enlaces.py $(WORK)/_site
 
-.PHONY: imagenes web
+.PHONY: imagenes musica web

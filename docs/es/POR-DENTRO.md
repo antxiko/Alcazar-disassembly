@@ -9,6 +9,7 @@ inglés, 16.384 bytes, sha1 `807676038cbba043b8099eba9c5840a4811a7e59`) y ejecut
     make comprueba  el sha256 de la ROM
     make densidad   cuánto está comentado, rutina a rutina
     make imagenes   las imágenes de esta web, ejecutando el cartucho
+    make musica     las dos músicas en MP3, tocadas por el cartucho
     make web        la web, con Jekyll
 
 El listado es `src/alcazar.asm`; lo genera `tools/mkasm.py` a partir del trazado del flujo (`tools/z80trace.py`,
@@ -90,6 +91,8 @@ En `tools/`:
 - `coteja_omsx.py`, con los volcados de `omsx_vuelca.tcl` en openMSX (VG-8020), coteja contra openMSX la VRAM entera
   del título (0 bytes distintos de 16.384), el mapa del reino (0 casillas de 768) y una habitación de castillo
   (0 casillas de 768 y 0 bytes de patrones de 6.144).
+- `musica.py` graba lo que el cartucho escribe en el PSG y lo pasa a MP3; `coteja_psg.py`, con `omsx_psg.tcl` y
+  `omsx_psg_trono.tcl`, lo coteja con openMSX: 0 cuadros distintos en las dos músicas.
 - `formatos.py` lee los gráficos comprimidos, los cuadros, los cuatro reinos y los textos; sus tests lo cotejan con
   la VRAM que deja el propio cartucho.
 - `presupuesto.py`, `densidad.py`, `sin_bautizar.py`, `valida_c.py` y `check_notas.py` son las comprobaciones: ni

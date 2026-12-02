@@ -3,6 +3,22 @@
 El MSX tiene un chip de sonido AY-3-8910 (el PSG). Los efectos de este juego, en cambio, están escritos para otro
 chip, el SN76489 de Texas Instruments, y el juego los traduce al AY mientras suenan.
 
+## Las dos músicas
+
+Tocadas por el propio cartucho en nuestro emulador (`tools/musica.py`: se apunta lo que escribe en el PSG cuadro a
+cuadro y se sintetiza) y cotejadas con openMSX escritura a escritura (`tools/coteja_psg.py`): 0 cuadros distintos
+en las dos.
+
+**El mapa del reino.** Dos vueltas de la partitura y un fundido. Cada vuelta son 2.496 cuadros (41,6 segundos) y
+sube un escalón; hasta que se repite entera pasan ocho, unos cinco minutos y medio. Cotejada en 5.086 cuadros.
+
+<audio controls preload="none" src="../audio/01-mapa.mp3"></audio>
+
+**El trono.** Lo que suena al sentarse: el efecto 0x91A9, que da más vueltas cuanto más alto es el nivel (aquí,
+el nivel 1). Cotejada en 960 cuadros.
+
+<audio controls preload="none" src="../audio/02-trono.mp3"></audio>
+
 ## Los efectos: órdenes de un SN76489
 
 Hay tres canales de efectos, de 8 bytes cada uno, en 0xF1DB (`sonido`, 0x8E20). Cada canal lee una lista de
