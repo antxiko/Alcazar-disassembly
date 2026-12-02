@@ -98,6 +98,17 @@ def main():
     g.cuadros(100)
     foto(g).save(os.path.join(out, "titulo.png"))
 
+    # la fuente: los caracteres 0x01-0x26 de la tabla de patrones (0x0000), tal como los sube el arranque
+    from PIL import Image
+    F = Image.new("RGB", (39 * 10 * 4, 10 * 4), (0, 0, 0))
+    for i, c in enumerate(range(0x00, 0x27)):
+        for y in range(8):
+            b = g.vdp.vram[c * 8 + y]
+            for x in range(8):
+                if b & (0x80 >> x):
+                    F.paste((255, 255, 255), ((i * 10 + x + 1) * 4, (y + 1) * 4, (i * 10 + x + 2) * 4, (y + 2) * 4))
+    F.save(os.path.join(out, "fuente.png"))
+
     g = partida()
     est = pickle.dumps(g)
     for k in range(4):

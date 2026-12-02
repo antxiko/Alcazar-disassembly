@@ -45,6 +45,15 @@ class Formatos(unittest.TestCase):
         self.assertEqual(len(t), 768)
         self.assertEqual([a for a, c in t.items() if self.vram_titulo[a] != c], [])
 
+    def test_los_textos(self):
+        t = [x for d in self.F.TEXTOS for _, x in self.F.texto(self.R, d)]
+        self.assertEqual(t, ["THE FORGOTTEN FORTRESS", "(tm)", "BY TOM LOUGHRY", "COPYRIGHT 1985", "ACTIVISION INC.",
+                             "SELECT DIFFICULTY", "PRESS F5 TO START", "POCKETS    HAND", "CANNOT LOOK AT MAP"])
+
+    def test_la_cifra_de_dificultad(self):
+        # 0x978A pinta el caracter 4 + dificultad: las cifras 1-4 de la fuente
+        self.assertEqual([self.F.FUENTE[4 + n] for n in range(4)], ["1", "2", "3", "4"])
+
     def test_los_cuatro_reinos(self):
         import imagenes as I
         g = I.partida()

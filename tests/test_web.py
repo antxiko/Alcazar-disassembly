@@ -144,7 +144,8 @@ def imagenes(ruta):
 
 
 PARES = [("THE-GAME.md", "LA-PARTIDA.md"), ("THE-DEMONS.md", "LOS-DEMONIOS.md"),
-         ("THE-OBJECTS.md", "LOS-OBJETOS.md"), ("THE-SOUND.md", "EL-SONIDO.md"),
+         ("THE-OBJECTS.md", "LOS-OBJETOS.md"), ("THE-SPRITES.md", "LOS-DIBUJOS.md"),
+         ("THE-TEXTS.md", "LOS-TEXTOS.md"), ("THE-SOUND.md", "EL-SONIDO.md"),
          ("CURIOSITIES.md", "CURIOSIDADES.md"), ("SECRETS-AND-BUGS.md", "SECRETOS-Y-FALLOS.md"),
          ("UNDER-THE-HOOD.md", "POR-DENTRO.md")]
 

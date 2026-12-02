@@ -91,6 +91,7 @@ clean:
 PYIMG ?= /c/Users/Antxiko/AppData/Local/Programs/Python/Python313/python.exe
 imagenes: $(ROM)
 	$(PYIMG) tools/imagenes.py docs/imagenes
+	$(PYIMG) tools/dibujos.py docs/imagenes
 
 # La web: en el repositorio solo van las paginas en markdown; GitHub Pages las
 # convierte con Jekyll (tools/jekyll.py escribe su configuracion y plantillas).

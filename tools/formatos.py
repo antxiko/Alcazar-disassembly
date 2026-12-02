@@ -180,6 +180,25 @@ def reino(r, k, colores):
     return t
 
 
+# la fuente, deducida de los propios textos: versalitas en 0x10-0x24; mayusculas grandes y cifras en 0x01-0x0F
+FUENTE = {0x00: " ", 0x01: "S", 0x02: "5", 0x03: "T", 0x04: "1", 0x05: "2", 0x06: "3", 0x07: "4", 0x08: "8",
+          0x09: "9", 0x0A: "A", 0x0B: "L", 0x0C: "C", 0x0D: "(tm)", 0x0E: "D", 0x0F: "B", 0x10: "K", 0x11: ",", 0x12: ".",
+          0x13: "A", 0x14: "C", 0x15: "E", 0x16: "F", 0x17: "G", 0x18: "H", 0x19: "I", 0x1A: "L", 0x1B: "M",
+          0x1C: "N", 0x1D: "O", 0x1E: "P", 0x1F: "R", 0x20: "S", 0x21: "T", 0x22: "U", 0x23: "V", 0x24: "Y",
+          0x25: ".", 0x26: "5"}
+
+# los cuadros con texto: la lista del titulo (0xB381, menos el fondo y el logotipo), el marcador y el letrero
+TEXTOS = [0xB43B, 0xB455, 0xB45A, 0xB46C, 0xB490, 0xB4B6, 0xB4E4]
+
+
+def texto(r, d):
+    """El texto de un cuadro, fila a fila: [(direccion VRAM de la fila, texto)]."""
+    filas = {}
+    for a, c in cuadro(r, d):
+        filas.setdefault(a & ~31, {})[a & 31] = FUENTE[c]
+    return [(f, "".join(v[x] for x in sorted(v)).strip()) for f, v in sorted(filas.items())]
+
+
 def salidas(r, alcazar=False):
     base, n = (0x9DDE, 48) if alcazar else (0x9DBE, 32)
     return list(r[base - ORG:base - ORG + n])
