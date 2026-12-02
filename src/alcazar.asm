@@ -63,10 +63,10 @@ bucle_principal:		; Fuera de la interrupcion: teclado, reposo y aleatorio; el ju
 	ld a,(0f038h)		;8038   ; pantalla negra por reposo?
 	or a			;803b
 	jr nz,espera_cuadro		;803c
-	ld a,(0f032h)		;803e   ; en el mapa del reino...
+	ld a,(0f032h)		;803e   ; dentro de un castillo...
 	cp 002h		;8041
 	jr nz,L_8058		;8043
-	ld a,(0f082h)		;8045   ; ...la musica del mapa sale de la salud (F082) por la tabla 0x8076
+	ld a,(0f082h)		;8045   ; ...el color del explorador sale de la salud (F082, bits 5-6) por la tabla 0x8076
 	and 060h		;8048
 	rlca			;804a
 	rlca			;804b
@@ -76,7 +76,7 @@ bucle_principal:		; Fuera de la interrupcion: teclado, reposo y aleatorio; el ju
 	ld hl,08076h		;8050
 	add hl,de			;8053
 	ld a,(hl)			;8054
-	ld (0f209h),a		;8055   ; al canal del mapa
+	ld (0f209h),a		;8055   ; al color de su medio de arriba (F209)
 L_8058:
 	ld hl,(0f036h)		;8058   ; un cuadro mas sin tocar nada
 	inc hl			;805b
@@ -94,10 +94,10 @@ espera_cuadro:		; Gira el aleatorio hasta que la interrupcion avanza F034
 	jr bucle_principal		;8074
 
 ; ----------------------------------------------------------------------
-; DATOS musica_por_salud: Cuatro valores para F209 segun los bits 5-6 de la
-;   salud (0x8045)
+; DATOS color_por_salud: El color del explorador segun la salud: rojo,
+;   magenta, azul, negro (y 4 bytes de 0x80EE)
 ;   0x8076..0x807e  (8 bytes)
-DATA_musica_por_salud:
+DATA_color_por_salud:
 	defb 006h,00dh,004h,001h,010h,000h,018h,008h	; 8076  ........
 
 ; ======================================================================
@@ -878,8 +878,8 @@ despierta_vecinos:		; Los demonios de las habitaciones de al lado (por las salid
 	ld a,(0f07ch)		;858c   ; las salidas de la habitacion
 	call salidas		;858f
 	ld d,(hl)			;8592
-	ld a,(0f07ch)		;8593   ; sin las puertas cerradas de las torres
-	call salidas_torre		;8596
+	ld a,(0f07ch)		;8593   ; sin las salidas al reino
+	call salidas_al_reino		;8596
 	ld hl,0a012h		;8599   ; los desplazamientos de habitacion de cada salida (0xA012)
 L_859C:
 	bit 0,d		;859c   ; esta salida existe?
@@ -1004,7 +1004,7 @@ mira_caracter:		; Lo que hay en el caracter >= 0x49 al que va el explorador
 	jp z,escalera_sube		;8684
 	cp 0b0h		;8687   ; hasta 0xAF nada
 	jp c,boton_mantener		;8689
-	cp 0f0h		;868c   ; 0xF0 o mas: una puerta cerrada de torre (0xF0-0xF3)...
+	cp 0f0h		;868c   ; 0xF0 o mas: una puerta cerrada con llave (0xF0-0xF3)...
 	jr c,L_86AC		;868e
 	sub 09ch		;8690   ; ...que solo se abre con las llaves en la mano
 	ld c,a			;8692
@@ -2109,7 +2109,7 @@ DATA_tabla_especiales:
 ; ======================================================================
 
 
-avisos:		; 0x60: el aviso de los demonios cercanos: respiracion o zumbido en el ruido (o nada)
+avisos:		; 0x60: el zumbido de las moscas cercanas con la envolvente del canal C (o silencio)
 	ld a,(0f1b5h)		;8f4d   ; los demonios de esta habitacion (F1B5) y de las de al lado (F1B4)
 	ld b,a			;8f50
 	ld a,(0f1b4h)		;8f51
@@ -2126,7 +2126,7 @@ L_8F67:
 	push hl			;8f67   ; al azar...
 	ld b,006h		;8f68
 	call aleatorio		;8f6a
-	ld de,00225h		;8f6d   ; ...la envolvente del zumbido (0x0225) o, sin moscas aqui, la del grifo (0x01DB)
+	ld de,00225h		;8f6d   ; ...la envolvente del zumbido: 0x0225 con las moscas al lado, 0x01DB con ellas aqui
 	ld a,(0f1b4h)		;8f70
 	sra a		;8f73
 	jr c,L_8F7A		;8f75
@@ -2459,7 +2459,7 @@ L_9298:
 	inc (hl)			;92a1
 	call dibujos_a_vram		;92a2   ; los dibujos de los sprites
 	call cifra_dificultad		;92a5   ; la dificultad en el titulo
-	call puerta_torre		;92a8   ; el aviso de la puerta de la torre
+	call jarras_victoria		;92a8   ; el final: las jarras de la victoria
 	ld hl,0924bh		;92ab   ; el color de las antorchas: el del castillo...
 	ld a,(0f07bh)		;92ae
 	ld e,a			;92b1
@@ -2932,7 +2932,7 @@ L_95E8:
 	ld a,(ix+000h)		;95f6   ; 0xFF: vuelta al principio...
 	cp 0ffh		;95f9   ; fin?
 	jr nz,L_961D		;95fb
-	ld (iy+000h),001h		;95fd   ; ...transportada: F1DA sube de 1 a 7
+	ld (iy+000h),001h		;95fd   ; ...transportada: F1DA da la vuelta de 0 a 7 (mas agudo cada vez)
 	ld a,(0f1dah)		;9601   ; el transporte...
 	inc a			;9604
 	and 007h		;9605   ; ...de 0 a 7
@@ -3111,7 +3111,7 @@ L_97DF:
 L_97E5:
 	ld c,000h		;97e5   ; y un hueco detras
 	call escribe_vram		;97e7
-	ld de,0b4e4h		;97ea   ; el mapa pequeno: con o sin la marca de los demonios (F1B7)
+	ld de,0b4e4h		;97ea   ; el pie: con demonios aqui (F1B7) "CANNOT LOOK AT MAP" (0xB4E4); si no, el de 0xB4C7
 	ld a,(0f1b7h)		;97ed
 	or a			;97f0
 	jr nz,L_97F6		;97f1
@@ -3330,7 +3330,7 @@ L_997C:
 pon_objeto:		; Pone cada objeto de la lista en una habitacion al azar con hueco
 	ld a,(hl)			;998a   ; 0: se acaba la lista
 	or a			;998b
-	jr z,pon_pistas		;998c   ; 0: los avisos
+	jr z,pon_suelos		;998c   ; 0: los suelos
 	ld c,a			;998e   ; el objeto (bits 6-7: cuantas veces)
 	push bc			;998f   ; guarda
 	ld a,000h		;9990   ; una habitacion con hueco (0x9AF8)
@@ -3374,10 +3374,10 @@ pon_copia:		; Apunta el objeto en la habitacion (IX) y en la VRAM (habitacion, o
 	pop af			;99c8
 	dec a			;99c9   ; tantas copias
 	jr nz,pon_copia		;99ca
-	ld a,d			;99cc   ; una pistola deja ademas el pozo...
+	ld a,d			;99cc   ; una pistola va con un esqueleto...
 	cp 007h		;99cd   ; una pistola?
 	jr nz,L_99E6		;99cf
-	ld d,000h		;99d1   ; ...0x20 en el suelo de esa habitacion (F151)
+	ld d,000h		;99d1   ; ...0x20 en el suelo de esa habitacion (F151): el explorador que la llevaba
 	ld ix,0f151h		;99d3   ; F151...
 	add ix,de		;99d7
 	ld (ix+000h),020h		;99d9   ; ...0x20
@@ -3390,7 +3390,7 @@ pon_copia:		; Apunta el objeto en la habitacion (IX) y en la VRAM (habitacion, o
 L_99E6:
 	inc hl			;99e6   ; siguiente objeto de la lista
 	djnz pon_objeto		;99e7
-pon_pistas:		; Los avisos del suelo de 0x9A1B (huellas, limo...): 2 + 2*dificultad
+pon_suelos:		; Las alfombras y trampillas de 0x9A1B: 2 + 2*dificultad
 	ld hl,09a1bh		;99e9
 	ld a,(0f033h)		;99ec
 	add a,a			;99ef
@@ -3400,7 +3400,7 @@ L_99F3:
 	push bc			;99f3   ; una habitacion libre de suelo (0x9AF8 con A = 1)
 	ld a,001h		;99f4   ; de suelo
 	call habitacion_libre		;99f6   ; la habitacion
-	ld a,(hl)			;99f9   ; el aviso
+	ld a,(hl)			;99f9   ; la alfombra o trampilla
 	ld (ix+000h),a		;99fa   ; apuntado
 	out (098h),a		;99fd   ; en la VRAM
 	ld a,c			;99ff
@@ -3409,7 +3409,7 @@ L_99F3:
 	out (098h),a		;9a02   ; la habitacion al VDP
 	inc hl			;9a04   ; siguiente aviso
 	pop bc			;9a05
-	djnz L_99F3		;9a06   ; los avisos
+	djnz L_99F3		;9a06   ; las siguientes
 	pop hl			;9a08   ; siguiente castillo: 48 bytes mas alla en la VRAM
 	ld de,00030h		;9a09   ; 48 bytes por castillo
 	add hl,de			;9a0c
@@ -3423,9 +3423,10 @@ L_99F3:
 	ret			;9a1a
 
 ; ----------------------------------------------------------------------
-; DATOS pistas: Los avisos del suelo que se reparten: 0x23, 0x22, 0x21
+; DATOS suelos: Lo que se reparte por el suelo: 0x23 y 0x22 alfombras, 0x21
+;   trampillas
 ;   0x9a1b..0x9a23  (8 bytes)
-DATA_pistas:
+DATA_suelos:
 	defb 023h,023h,022h,022h,021h,021h,021h,022h	; 9a1b  ##""!!!"
 
 ; ======================================================================
@@ -3505,7 +3506,7 @@ L_9A80:
 	ld b,a			;9a9c
 	in a,(098h)		;9a9d   ; ...y la de arriba
 	ld c,a			;9a9f
-	ld a,(0f079h)		;9aa0   ; en el Alcazar el pozo cambia de sitio: F1BE
+	ld a,(0f079h)		;9aa0   ; en el Alcazar: F1BE = la sala del trono
 	or a			;9aa3
 	jr nz,L_9AAC		;9aa4
 	ld a,c			;9aa6
@@ -3513,7 +3514,7 @@ L_9AA7:
 	ld (0f1beh),a		;9aa7
 	jr lee_objeto		;9aaa
 L_9AAC:
-	ld a,(0f07bh)		;9aac   ; en un castillo negro (color 3) tambien...
+	ld a,(0f07bh)		;9aac   ; en un castillo negro (color 3): F1BE = el calabozo...
 	and 003h		;9aaf
 	cp 003h		;9ab1
 	jr nz,L_9ABA		;9ab3
@@ -3629,7 +3630,7 @@ entra_habitacion:		; Monta lo de dentro de una habitacion: paredes, puertas, dem
 	ld a,004h		;9b64   ; 4 cuadros de accion
 	ld (0f06ch),a		;9b66
 	ld hl,(0f1cch)		;9b69   ; el sonido de la puerta por la que se entra
-	ld a,(0f1b8h)		;9b6c   ; una puerta de torre abierta: su musica sigue
+	ld a,(0f1b8h)		;9b6c   ; una puerta cerrada recien abierta: su musica sigue
 	or a			;9b6f
 	jr z,L_9B77		;9b70
 	ld (0f1dbh),hl		;9b72
@@ -3692,24 +3693,24 @@ L_9BDC:
 	and (ix+000h)		;9bdf
 	ld (ix+000h),a		;9be2
 L_9BE5:
-	ld a,(0f1beh)		;9be5   ; el pozo del Alcazar (F1BE)
+	ld a,(0f1beh)		;9be5   ; la sala especial (F1BE: trono o calabozo)
 	ld e,000h		;9be8
 	cp 0ffh		;9bea
 	jr z,L_9C17		;9bec
 	ld c,a			;9bee
 	ld a,(0f07ch)		;9bef
-	ld e,0f0h		;9bf2   ; aqui mismo: E = 0xF0
+	ld e,0f0h		;9bf2   ; es esta: E = 0xF0, sus cuatro puertas cerradas
 	cp c			;9bf4
 	jr z,L_9C17		;9bf5
 	ld d,(ix+000h)		;9bf7   ; al lado: por que salida
-	call salidas_torre		;9bfa
+	call salidas_al_reino		;9bfa
 	ld hl,0990ah		;9bfd
 	ld e,000h		;9c00
 	ld b,004h		;9c02
 L_9C04:
-	bit 4,d		;9c04   ; una salida del pozo?
+	bit 4,d		;9c04   ; una salida...
 	jr z,L_9C10		;9c06
-	ld a,(0f07ch)		;9c08   ; la habitacion de al lado es la del pozo?
+	ld a,(0f07ch)		;9c08   ; ...que da a la sala especial?
 	add a,(hl)			;9c0b
 	cp c			;9c0c
 	jr nz,L_9C10		;9c0d
@@ -3720,8 +3721,8 @@ L_9C10:
 	inc hl			;9c14
 	djnz L_9C04		;9c15
 L_9C17:
-	ld (ix+001h),e		;9c17   ; F084 = salidas al pozo
-	ld iy,09d8dh		;9c1a   ; pinta las 4 puertas (0x9D8D): abiertas, cerradas o al pozo
+	ld (ix+001h),e		;9c17   ; F084 = las puertas cerradas con llave
+	ld iy,09d8dh		;9c1a   ; pinta las 4 puertas (0x9D8D): con o sin cerradura
 	ld b,002h		;9c1e
 L_9C20:
 	push bc			;9c20
@@ -3738,7 +3739,7 @@ L_9C29:
 	jr z,L_9C49		;9c32
 	ld e,(iy+000h)		;9c34   ; la puerta normal...
 	ld d,(iy+001h)		;9c37
-	ld a,(ix+001h)		;9c3a   ; ...o la del pozo
+	ld a,(ix+001h)		;9c3a   ; ...o la cerrada con llave
 	and b			;9c3d
 	jr z,L_9C46		;9c3e
 	ld e,(iy+002h)		;9c40
@@ -3822,7 +3823,7 @@ L_9CA1:
 	ld a,(hl)			;9ce2
 	and 002h		;9ce3   ; bit 1: tiene antorchas
 	jr nz,L_9D04		;9ce5
-	ld a,(0f07ch)		;9ce7   ; ...lo del suelo (F151): el pozo o un aviso...
+	ld a,(0f07ch)		;9ce7   ; ...lo del suelo (F151): esqueleto, trampilla o alfombra...
 	ld e,a			;9cea   ; la habitacion...
 	ld d,000h		;9ceb
 	ld hl,0f151h		;9ced   ; ...en F151 (lo del suelo)
@@ -3847,7 +3848,7 @@ L_9D07:
 	call salidas		;9d0d
 	ld d,(hl)			;9d10
 	ld a,(0f07ch)		;9d11
-	call salidas_torre		;9d14
+	call salidas_al_reino		;9d14
 	set 0,d		;9d17   ; ...con la propia habitacion
 	ld hl,09906h		;9d19   ; alguna lleva a la columna del pozo?
 	ld e,000h		;9d1c
@@ -3872,7 +3873,7 @@ sig_salida:		; Siguiente salida
 	ld ix,0f282h		;9d3a   ; el objeto 11: el cuadrito del mapa pequeno
 	ld (ix+00bh),01dh		;9d3e
 	ld (ix+00ah),001h		;9d42
-	ld a,(0f1b8h)		;9d46   ; se abrio una puerta de torre?
+	ld a,(0f1b8h)		;9d46   ; se abrio una puerta cerrada?
 	or a			;9d49
 	ret z			;9d4a
 	xor a			;9d4b   ; ...los de al lado despiertan
@@ -3892,8 +3893,8 @@ lista_reino:		; DE = la lista de castillos del reino F03D (0xBA05)
 	ret			;9d61   ; en DE
 
 ; ----------------------------------------------------------------------
-; DATOS dibujos_suelo: Dibujos del suelo (pozo y avisos) para 0x9D22 y
-;   posiciones de los objetos de una habitacion
+; DATOS dibujos_suelo: Los cuadros del esqueleto, la trampilla y las dos
+;   alfombras (0x20-0x23) y los sitios de los objetos
 ;   0x9d62..0x9dad  (75 bytes)
 DATA_dibujos_suelo:
 	defb 0d1h,09fh,0ddh,09fh,0fah,09fh,006h,0a0h,049h,061h,0f4h,060h,0cah,061h,0f5h,061h	; 9d62  ........Ia.`.a.a
@@ -4035,13 +4036,13 @@ L_A07A:
 	inc hl			;a07b
 	inc hl			;a07c
 	djnz L_A071		;a07d   ; 12
-	ld b,000h		;a07f   ; ...ni con suelo de aviso 0x21 o 0x22
+	ld b,000h		;a07f   ; ...ni con trampilla (0x21) o alfombra (0x22)
 	ld hl,0f151h		;a081   ; su suelo
 	add hl,bc			;a084
 	ld a,(hl)			;a085
-	cp 021h		;a086   ; 0x21: no
+	cp 021h		;a086   ; trampilla: no
 	jr z,demonio_al_azar		;a088
-	cp 022h		;a08a   ; 0x22: no
+	cp 022h		;a08a   ; alfombra: no
 	jr z,demonio_al_azar		;a08c
 pon_demonio:		; Tipo, habitacion y balas que aguanta (0xA155 + tipo)
 	ld (iy+001h),c		;a08e   ; la habitacion
@@ -4056,8 +4057,8 @@ pon_demonio:		; Tipo, habitacion y balas que aguanta (0xA155 + tipo)
 	ld (iy+002h),a		;a0a1
 	jp sig_demonio		;a0a4
 demonio_guarda:		; El demonio guarda un objeto: va a la habitacion donde esta (el principal del castillo)
-	cp 080h		;a0a7   ; 0x80: el que guarda el pozo
-	jr z,guarda_pozo		;a0a9
+	cp 080h		;a0a7   ; 0x80: los que guardan la sala especial
+	jr z,guarda_sala		;a0a9
 	push iy		;a0ab
 	ld iy,0f091h		;a0ad   ; busca en las 48 habitaciones...
 	ld b,030h		;a0b1
@@ -4097,8 +4098,8 @@ sig_habitacion:		; Siguiente habitacion
 	djnz L_A0B3		;a0e5   ; 48
 	pop iy		;a0e7
 	jp demonio_al_azar		;a0e9   ; no esta: al azar
-guarda_pozo:		; Los de 0x80: uno en cada habitacion de al lado del pozo del Alcazar
-	ld a,(0f1beh)		;a0ec   ; las salidas del pozo
+guarda_sala:		; Los de 0x80: uno en cada habitacion de al lado de la sala especial (F1BE)
+	ld a,(0f1beh)		;a0ec   ; las salidas de la sala
 	call salidas		;a0ef
 	ld e,(hl)			;a0f2
 	ld hl,0a012h		;a0f3
@@ -4125,10 +4126,10 @@ L_A11B:
 	inc hl			;a11b
 	srl e		;a11c
 	jr nz,L_A0F6		;a11e
-	ld a,(0f07bh)		;a120   ; en un castillo que no es el Alcazar (7)...
+	ld a,(0f07bh)		;a120   ; salvo en un castillo ya vaciado (color 7)...
 	cp 007h		;a123
 	jr z,sig_demonio		;a125
-	ld a,(ix+000h)		;a127   ; ...otro, del tipo + 2, en el pozo
+	ld a,(ix+000h)		;a127   ; ...en la sala, el tipo + 2: tras los guardias (6) el explorador de mas (8), tras los genios (7) el trono (9)
 	and 007h		;a12a
 	add a,002h		;a12c
 	ld (iy+000h),a		;a12e
@@ -4176,7 +4177,7 @@ avisos_hab:		; Recalcula los avisos de la habitacion actual
 calcula_avisos:		; F1B5/F1B7 los tipos de aqui; F1B4/F1B6 los de al lado (bits por tipo)
 	ld d,(ix+000h)		;a195   ; las salidas
 	ld a,(0f07ch)		;a198   ; la habitacion
-	call salidas_torre		;a19b   ; sin las salidas al exterior
+	call salidas_al_reino		;a19b   ; sin las salidas al exterior
 	push de			;a19e
 	ld a,(0f07ch)		;a19f   ; los de aqui que no persiguen...
 	ld c,a			;a1a2   ; C = la habitacion
@@ -4276,7 +4277,7 @@ sig_tipo:		; Siguiente
 	djnz L_A20C		;a240   ; 12
 	pop bc			;a242   ; B = los bits
 	ret			;a243
-pinta_avisos:		; Pinta en el suelo los avisos de los demonios que hay aqui: huellas del tigre, limo...
+pinta_avisos:		; Pinta en el suelo los avisos de los demonios de al lado (F1B4): huellas, limo, jarra
 	ld a,(0f1bdh)		;a244   ; no en la habitacion del pozo...
 	ld c,a			;a247
 	ld a,(0f07ch)		;a248
@@ -4289,19 +4290,19 @@ pinta_avisos:		; Pinta en el suelo los avisos de los demonios que hay aqui: huel
 	ret z			;a254
 	ld hl,0a296h		;a255   ; la lista de 0xA296
 	call pinta_lista		;a258
-	ld ix,0f1b4h		;a25b   ; los de aqui
-	bit 6,(ix+000h)		;a25f   ; bit 6 (tigre): huellas (0xA28E)
+	ld ix,0f1b4h		;a25b   ; los de al lado (F1B4)
+	bit 6,(ix+000h)		;a25f   ; bit 6 (genio): su jarra (0xA28E)
 	jr z,L_A26B		;a263
 	ld de,0a28eh		;a265
 	call pinta_cuadro_f059		;a268
 L_A26B:
-	bit 3,(ix+000h)		;a26b   ; bit 3 (oilmoeba): limo a la izquierda
+	bit 3,(ix+000h)		;a26b   ; bit 3 (oilmoeba): limo negro
 	jr z,L_A279		;a26f
 	ld c,0c2h		;a271
 	ld hl,0610bh		;a273
 	call pinta_par		;a276
 L_A279:
-	bit 2,(ix+000h)		;a279   ; bit 2 (tarantula): telarana a la derecha
+	bit 2,(ix+000h)		;a279   ; bit 2 (tigre): huellas
 	ret z			;a27d
 	ld c,0c1h		;a27e
 	ld hl,0610eh		;a280
@@ -4336,13 +4337,13 @@ L_A2B7:
 	ld iy,0f181h		;a2c0   ; los 12 demonios
 	ld b,00ch		;a2c4   ; los 12 demonios
 	ld c,000h		;a2c6   ; el primer hueco
-	ld a,(0f07ch)		;a2c8   ; con aviso de pozo en el suelo...
+	ld a,(0f07ch)		;a2c8   ; con trampilla en el suelo...
 	ld e,a			;a2cb   ; la habitacion
 	ld d,000h		;a2cc
 	ld hl,0f151h		;a2ce   ; su suelo
 	add hl,de			;a2d1
 	ld a,(hl)			;a2d2
-	cp 021h		;a2d3   ; 0x21?
+	cp 021h		;a2d3   ; trampilla?
 	jr nz,L_A2D9		;a2d5
 	inc c			;a2d7   ; ...empieza en el segundo hueco
 	inc c			;a2d8
@@ -4548,7 +4549,7 @@ L_A4AD:
 	call salidas		;a4bc
 	ld d,(hl)			;a4bf
 	ld a,(iy+001h)		;a4c0
-	call salidas_torre		;a4c3
+	call salidas_al_reino		;a4c3
 	ld b,c			;a4c6
 	ld a,001h		;a4c7   ; esa salida existe?
 	inc b			;a4c9
@@ -4596,7 +4597,7 @@ sig_andan:		; Siguiente demonio
 	dec b			;a515   ; 12
 	jp nz,L_A46D		;a516
 	ret			;a519
-salidas_torre:		; Quita a D la salida al exterior de las habitaciones 4, 0x0B, 0x11, 0x1E
+salidas_al_reino:		; Quita a D la salida al exterior de las habitaciones 4, 0x0B, 0x11, 0x1E
 	ld b,07fh		;a51a   ; la 4 pierde la salida de arriba (bit 7)
 	cp 004h		;a51c   ; la 4?
 	jr z,L_A532		;a51e
@@ -4668,7 +4669,7 @@ entra_persigue:		; Llega a la puerta: si el explorador esta al lado, entra; si n
 	call salidas		;a591
 	ld d,(hl)			;a594
 	ld a,(iy+001h)		;a595
-	call salidas_torre		;a598
+	call salidas_al_reino		;a598
 	ld e,000h		;a59b
 	ld hl,0a012h		;a59d
 L_A5A0:
@@ -4933,7 +4934,7 @@ L_A76E:
 	ld hl,00000h		;a7b3
 	call pon_velocidad		;a7b6
 	ret			;a7b9   ; ya
-puerta_torre:		; El aviso de la puerta de la torre: la llave dibujada en 8 sitios (0xA7F0), uno cada 32 cuadros
+jarras_victoria:		; En el trono: los caracteres 0xE4-0xE7 (la jarra del genio) en 8 sitios (0xA7F0), uno cada 32 cuadros
 	ld a,(0f1b9h)		;a7ba   ; F1B9: cuantos quedan
 	dec a			;a7bd   ; sin aviso: nada
 	ret m			;a7be
@@ -5036,7 +5037,7 @@ muerde:		; El demonio muerde: la salud baja lo que dice su tipo (0xA99F); si no 
 	ld a,(hl)			;a868
 	or a			;a869
 	jr nz,L_A86E		;a86a
-	ld (hl),020h		;a86c   ; ...queda la marca del pozo (0x20)
+	ld (hl),020h		;a86c   ; ...queda su esqueleto (0x20)
 L_A86E:
 	ld a,0ffh		;a86e   ; muriendo
 	ld (0f076h),a		;a870
@@ -5560,7 +5561,7 @@ L_AC65:
 	jp c,proyectil_acaba		;ac67
 	cp 0f0h		;ac6a   ; hasta 0xEF: suelo
 	ret c			;ac6c
-	sub 054h		;ac6d   ; 0xF0-0xF3: puertas de torre
+	sub 054h		;ac6d   ; 0xF0-0xF3: puertas cerradas
 L_AC6F:
 	sub 048h		;ac6f
 sale_proyectil:		; El proyectil sale por la salida C: a los demonios de la habitacion de al lado

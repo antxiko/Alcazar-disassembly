@@ -4,7 +4,7 @@
 
 ## Who owns what
 
-**The game is not ours.** *Elevator Action* was made by **Taito** for the MSX in 1985, on a 32 KB cartridge. All rights over the game remain with
+**The game is not ours.** *Alcazar - The Forgotten Fortress* was made by **Activision** (Tom Loughry) and published by **Pony Canyon** for the MSX in 1985, on a 16 KB cartridge. All rights over the game remain with
 their holders.
 
 **What is ours** are the tools in this repository, the comments in the listing,
@@ -13,7 +13,7 @@ the analysis and the documentation. Those are published under the licence in
 
 ## What is in this repository
 
-The file `src/elevator.asm` is the commented disassembly of the cartridge. It is
+The file `src/alcazar.asm` is the commented disassembly of the cartridge. It is
 published for the **preservation, study and documentation** of a title that is
 part of the history of MSX software.
 
@@ -27,7 +27,7 @@ Nobody else's work. Everything stated here comes from reading this binary or fro
 
 ## If you are one of the authors
 
-If you worked on *Elevator Action* or hold rights over the game, and you would rather this
+If you worked on *Alcazar - The Forgotten Fortress* or hold rights over the game, and you would rather this
 material were not published, **say so and it comes down, no argument**. The
 intent of this work is the opposite of harming you: it is to put on record how
 it was made.

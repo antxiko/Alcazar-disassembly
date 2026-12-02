@@ -10,7 +10,7 @@
 #   F06C temporizador de accion         F076 muriendo      F079 castillo actual (0xFF = en el mapa)
 #   F07B color del castillo             F07C habitacion actual   F07E-F080 bolsillos, F081 la mano
 #   F082 salud (0x7F entera)            F091 objetos de cada habitacion (4 por habitacion)
-#   F151 lo que hay en el suelo de cada habitacion (0x20 pozo, 0x21/0x22 pistas)
+#   F151 lo que hay en el suelo de cada habitacion: 0x20 esqueleto, 0x21 trampilla, 0x22/0x23 alfombras
 #   F181 los 12 demonios: tipo|bit7 persigue|bit6, habitacion, balas que aguanta, contador
 #   F1C3 mando (bits a cero = pulsado: 1 arriba 2 derecha 4 abajo 8 izquierda 0x40 disparo)
 #   F1C4 tecla pulsada (fila*8+bit, bit 7 con SHIFT)   F1DB tres canales de sonido de 8 bytes
@@ -39,16 +39,16 @@ L 0x8031 bucle_principal           Fuera de la interrupcion: teclado, reposo y a
 C 0x8031 teclado, mando y teclas de funcion
 C 0x8034 empieza a contar cuadros
 C 0x8038 pantalla negra por reposo?
-C 0x803E en el mapa del reino...
-C 0x8045 ...la musica del mapa sale de la salud (F082) por la tabla 0x8076
-C 0x8055 al canal del mapa
+C 0x803E dentro de un castillo...
+C 0x8045 ...el color del explorador sale de la salud (F082, bits 5-6) por la tabla 0x8076
+C 0x8055 al color de su medio de arriba (F209)
 C 0x8058 un cuadro mas sin tocar nada
 C 0x805F 0xFF00 cuadros (unos 18 minutos)...
 C 0x8064 ...apaga la pantalla (F038)
 L 0x8067 espera_cuadro             Gira el aleatorio hasta que la interrupcion avanza F034
 C 0x8067 un bit del aleatorio: lo que se tarde en esperar lo hace imprevisible
 C 0x806C ha pasado un cuadro?
-D 0x8076 0x807E musica_por_salud  Cuatro valores para F209 segun los bits 5-6 de la salud (0x8045)
+D 0x8076 0x807E color_por_salud   El color del explorador segun la salud: rojo, magenta, azul, negro (y 4 bytes de 0x80EE)
 L 0x807E arranque                  Pone a cero la RAM y la VRAM, sube los graficos al VDP y monta el titulo
 C 0x807E lee el estado del VDP: borra la interrupcion pendiente
 C 0x8080 silencio y pantalla apagada
@@ -269,7 +269,7 @@ C 0x8578 20 cuadros hasta el siguiente
 D 0x8580 0x858C dir_disparo       Las 4 direcciones de disparo: (bits del mando, velocidad Y, velocidad X)
 L 0x858C despierta_vecinos         Los demonios de las habitaciones de al lado (por las salidas abiertas) persiguen
 C 0x858C las salidas de la habitacion
-C 0x8593 sin las puertas cerradas de las torres
+C 0x8593 sin las salidas al reino
 C 0x8599 los desplazamientos de habitacion de cada salida (0xA012)
 C 0x859C esta salida existe?
 C 0x85A1 la habitacion de al lado
@@ -312,7 +312,7 @@ C 0x867A hasta 0x8F nada
 C 0x867F 0x90: suelo
 C 0x8682 0x98: la escalera de subir
 C 0x8687 hasta 0xAF nada
-C 0x868C 0xF0 o mas: una puerta cerrada de torre (0xF0-0xF3)...
+C 0x868C 0xF0 o mas: una puerta cerrada con llave (0xF0-0xF3)...
 C 0x8690 ...que solo se abre con las llaves en la mano
 C 0x869C abre: F1B8 marca la puerta
 C 0x86A2 y la musica de puerta
@@ -555,13 +555,13 @@ C 0x8F13 y el segundo byte
 L 0x8F19 orden_ruido_azar          0x70: tres bits al azar en el ruido (F1EF) y se manda
 L 0x8F2F orden_especial            0x6n: la orden n de la tabla 0x8F45 (push y ret)
 D 0x8F45 0x8F4D tabla_especiales  Las 4 ordenes 0x60-0x63 (0x8F2F): 0x8F4D avisos, 0x8F8F mezclador, 0x8F93 ruido, 0x8FA0 envolvente
-L 0x8F4D avisos                    0x60: el aviso de los demonios cercanos: respiracion o zumbido en el ruido (o nada)
+L 0x8F4D avisos                    0x60: el zumbido de las moscas cercanas con la envolvente del canal C (o silencio)
 C 0x8F4D los demonios de esta habitacion (F1B5) y de las de al lado (F1B4)
 C 0x8F55 bit 0: moscas cerca?
 C 0x8F59 nada: volumen del canal C a cero...
 C 0x8F61 ...y el canal vuelve al silencio de 0x9056
 C 0x8F67 al azar...
-C 0x8F6D ...la envolvente del zumbido (0x0225) o, sin moscas aqui, la del grifo (0x01DB)
+C 0x8F6D ...la envolvente del zumbido: 0x0225 con las moscas al lado, 0x01DB con ellas aqui
 C 0x8F7A con el aleatorio dentro
 C 0x8F7D periodo de envolvente fino (R11)...
 C 0x8F84 ...y grueso (R12)
@@ -624,7 +624,7 @@ C 0x9298 R7
 C 0x929E un cuadro mas
 C 0x92A2 los dibujos de los sprites
 C 0x92A5 la dificultad en el titulo
-C 0x92A8 el aviso de la puerta de la torre
+C 0x92A8 el final: las jarras de la victoria
 C 0x92AB el color de las antorchas: el del castillo...
 C 0x92B5 ...mas el aleatorio: parpadean
 C 0x92C4 con el pozo grande al lado (F1B1) la llama es oscura
@@ -739,7 +739,7 @@ C 0x95DE descuenta
 C 0x95E4 la siguiente nota de la partitura
 C 0x95E8 el indice (F1D9)
 C 0x95F6 0xFF: vuelta al principio...
-C 0x95FD ...transportada: F1DA sube de 1 a 7
+C 0x95FD ...transportada: F1DA da la vuelta de 0 a 7 (mas agudo cada vez)
 C 0x960A y el volumen de las tres voces sale de ahi
 C 0x961D 0x80-0x87: un silencio de n+1
 L 0x962A siguiente_voz             A la siguiente voz
@@ -769,7 +769,7 @@ C 0x97C5 ...o cae
 C 0x97D4 en la fila 1, columna 23
 C 0x97DD un explorador (0x27) por cada uno
 C 0x97E5 y un hueco detras
-C 0x97EA el mapa pequeno: con o sin la marca de los demonios (F1B7)
+C 0x97EA el pie: con demonios aqui (F1B7) "CANNOT LOOK AT MAP" (0xB4E4); si no, el de 0xB4C7
 C 0x97F9 F085: las habitaciones visitadas, un bit por cada una
 C 0x9812 ...y que bit
 C 0x9827 el objeto 11 (el cuadrito que parpadea) donde esta la habitacion
@@ -825,18 +825,18 @@ L 0x99BA pon_copia                 Apunta el objeto en la habitacion (IX) y en l
 C 0x99BA en la RAM
 C 0x99C0 en la VRAM: objeto...
 C 0x99C3 ...y habitacion
-C 0x99CC una pistola deja ademas el pozo...
-C 0x99D1 ...0x20 en el suelo de esa habitacion (F151)
+C 0x99CC una pistola va con un esqueleto...
+C 0x99D1 ...0x20 en el suelo de esa habitacion (F151): el explorador que la llevaba
 C 0x99E6 siguiente objeto de la lista
-L 0x99E9 pon_pistas                Los avisos del suelo de 0x9A1B (huellas, limo...): 2 + 2*dificultad
+L 0x99E9 pon_suelos                Las alfombras y trampillas de 0x9A1B: 2 + 2*dificultad
 C 0x99F3 una habitacion libre de suelo (0x9AF8 con A = 1)
-C 0x99F9 el aviso
+C 0x99F9 la alfombra o trampilla
 C 0x99FD en la VRAM
 C 0x9A04 siguiente aviso
 C 0x9A08 siguiente castillo: 48 bytes mas alla en la VRAM
 C 0x9A0E 24 castillos
 C 0x9A15 y fuera de todos
-D 0x9A1B 0x9A23 pistas            Los avisos del suelo que se reparten: 0x23, 0x22, 0x21
+D 0x9A1B 0x9A23 suelos           Lo que se reparte por el suelo: 0x23 y 0x22 alfombras, 0x21 trampillas
 L 0x9A23 apunta_vram               Escribe A (si no es 0) y C en la VRAM: guardar un objeto del castillo
 C 0x9A23 0: nada
 C 0x9A27 el objeto
@@ -861,8 +861,8 @@ C 0x9A88 sin pozos todavia
 C 0x9A93 su sitio en la VRAM
 C 0x9A99 la habitacion del pozo de abajo...
 C 0x9A9D ...y la de arriba
-C 0x9AA0 en el Alcazar el pozo cambia de sitio: F1BE
-C 0x9AAC en un castillo negro (color 3) tambien...
+C 0x9AA0 en el Alcazar: F1BE = la sala del trono
+C 0x9AAC en un castillo negro (color 3): F1BE = el calabozo...
 C 0x9AB6 ...5 bits
 C 0x9ABA en los otros: F1BF la columna...
 C 0x9AC0 ...y F1BD la habitacion
@@ -891,7 +891,7 @@ D 0x9B46 0x9B64 objetos_castillo  Los 6 objetos de cada color (bits 6-7 = copias
 L 0x9B64 entra_habitacion          Monta lo de dentro de una habitacion: paredes, puertas, demonios, objetos, pozo
 C 0x9B64 4 cuadros de accion
 C 0x9B69 el sonido de la puerta por la que se entra
-C 0x9B6C una puerta de torre abierta: su musica sigue
+C 0x9B6C una puerta cerrada recien abierta: su musica sigue
 C 0x9B77 si no, el sonido
 C 0x9B7A y luego nada
 C 0x9B80 las salidas de la habitacion
@@ -909,18 +909,18 @@ C 0x9BCE (la 0x0B, a la derecha)
 C 0x9BD4 (la 0x11, a la izquierda)
 C 0x9BDA (la 0x1E, abajo)
 C 0x9BDC ...y el castillo no tiene esa puerta, se tapia
-C 0x9BE5 el pozo del Alcazar (F1BE)
-C 0x9BF2 aqui mismo: E = 0xF0
+C 0x9BE5 la sala especial (F1BE: trono o calabozo)
+C 0x9BF2 es esta: E = 0xF0, sus cuatro puertas cerradas
 C 0x9BF7 al lado: por que salida
-C 0x9C04 una salida del pozo?
-C 0x9C08 la habitacion de al lado es la del pozo?
+C 0x9C04 una salida...
+C 0x9C08 ...que da a la sala especial?
 C 0x9C10 bit a bit
-C 0x9C17 F084 = salidas al pozo
-C 0x9C1A pinta las 4 puertas (0x9D8D): abiertas, cerradas o al pozo
+C 0x9C17 F084 = las puertas cerradas con llave
+C 0x9C1A pinta las 4 puertas (0x9D8D): con o sin cerradura
 C 0x9C21 las dos de abajo son de otra fila
 C 0x9C2C esta puerta (bits 2-3 al reves)
 C 0x9C34 la puerta normal...
-C 0x9C3A ...o la del pozo
+C 0x9C3A ...o la cerrada con llave
 C 0x9C46 la pinta
 C 0x9C4F la siguiente
 C 0x9C55 los avisos de los demonios
@@ -935,7 +935,7 @@ C 0x9CB3 en la habitacion del pozo no hay mas
 C 0x9CC6 los 4 objetos de la habitacion
 C 0x9CD6 en sus cuadros de 0x9D6A
 C 0x9CDC si la habitacion no tiene antorchas (bit 1)...
-C 0x9CE7 ...lo del suelo (F151): el pozo o un aviso...
+C 0x9CE7 ...lo del suelo (F151): esqueleto, trampilla o alfombra...
 C 0x9CF5 ...con su dibujo de la lista 0x9D22
 C 0x9D04 las antorchas
 C 0x9D07 los demonios de la habitacion
@@ -946,10 +946,10 @@ L 0x9D22 salida_a_columna          Una salida a la columna del pozo de arriba: F
 L 0x9D31 sig_salida                Siguiente salida
 C 0x9D36 F1B1
 C 0x9D3A el objeto 11: el cuadrito del mapa pequeno
-C 0x9D46 se abrio una puerta de torre?
+C 0x9D46 se abrio una puerta cerrada?
 C 0x9D4B ...los de al lado despiertan
 L 0x9D53 lista_reino               DE = la lista de castillos del reino F03D (0xBA05)
-D 0x9D62 0x9DAD dibujos_suelo     Dibujos del suelo (pozo y avisos) para 0x9D22 y posiciones de los objetos de una habitacion
+D 0x9D62 0x9DAD dibujos_suelo     Los cuadros del esqueleto, la trampilla y las dos alfombras (0x20-0x23) y los sitios de los objetos
 L 0x9DAD salidas                   HL = las salidas de la habitacion A: 0x9DBE, o 0x9DDE en el Alcazar
 D 0x9DBE 0xA01A habitaciones      Salidas de las 32 (y 48) habitaciones y los cuadros de pantalla de paredes y puertas
 # ---------------------------------------------------------------- los demonios
@@ -967,25 +967,25 @@ C 0xA058 ...ni en su columna...
 C 0xA05E ...ni fuera de rango...
 C 0xA066 ...ni donde esta el explorador...
 C 0xA06C ...ni donde ya hay otro demonio...
-C 0xA07F ...ni con suelo de aviso 0x21 o 0x22
+C 0xA07F ...ni con trampilla (0x21) o alfombra (0x22)
 L 0xA08E pon_demonio               Tipo, habitacion y balas que aguanta (0xA155 + tipo)
 C 0xA08E la habitacion
 C 0xA091 el tipo
 C 0xA099 las balas
 L 0xA0A7 demonio_guarda            El demonio guarda un objeto: va a la habitacion donde esta (el principal del castillo)
-C 0xA0A7 0x80: el que guarda el pozo
+C 0xA0A7 0x80: los que guardan la sala especial
 C 0xA0AD busca en las 48 habitaciones...
 C 0xA0B6 ...un objeto (o tres seguidos con el bit 7)
 C 0xA0BE el objeto que guarda (bits 3-6)
 C 0xA0CA esta?
 C 0xA0D1 la habitacion sale de la direccion
 L 0xA0DF sig_habitacion            Siguiente habitacion
-L 0xA0EC guarda_pozo               Los de 0x80: uno en cada habitacion de al lado del pozo del Alcazar
-C 0xA0EC las salidas del pozo
+L 0xA0EC guarda_sala               Los de 0x80: uno en cada habitacion de al lado de la sala especial (F1BE)
+C 0xA0EC las salidas de la sala
 C 0xA0F6 cada salida...
 C 0xA0FA ...un demonio en la habitacion de al lado
-C 0xA120 en un castillo que no es el Alcazar (7)...
-C 0xA127 ...otro, del tipo + 2, en el pozo
+C 0xA120 salvo en un castillo ya vaciado (color 7)...
+C 0xA127 ...en la sala, el tipo + 2: tras los guardias (6) el explorador de mas (8), tras los genios (7) el trono (9)
 L 0xA137 sig_demonio               Siguiente
 C 0xA143 en el nivel 4...
 C 0xA149 ...el primero se copia en la entrada 7 (F19D)
@@ -1012,21 +1012,21 @@ C 0xA223 el tipo...
 C 0xA228 ...de demonio (1-7)...
 C 0xA22D ...a su bit
 L 0xA238 sig_tipo                  Siguiente
-L 0xA244 pinta_avisos              Pinta en el suelo los avisos de los demonios que hay aqui: huellas del tigre, limo...
+L 0xA244 pinta_avisos              Pinta en el suelo los avisos de los demonios de al lado (F1B4): huellas, limo, jarra
 C 0xA244 no en la habitacion del pozo...
 C 0xA250 ...ni la de arriba
 C 0xA255 la lista de 0xA296
-C 0xA25B los de aqui
-C 0xA25F bit 6 (tigre): huellas (0xA28E)
-C 0xA26B bit 3 (oilmoeba): limo a la izquierda
-C 0xA279 bit 2 (tarantula): telarana a la derecha
+C 0xA25B los de al lado (F1B4)
+C 0xA25F bit 6 (genio): su jarra (0xA28E)
+C 0xA26B bit 3 (oilmoeba): limo negro
+C 0xA279 bit 2 (tigre): huellas
 L 0xA283 pinta_par                 Dos caracteres: C en HL y C en HL + 0xE6
 D 0xA28E 0xA2B2 cuadros_avisos    Los cuadros de las huellas y avisos del suelo
 L 0xA2B2 pon_demonios_hab          Saca a la pantalla los demonios de la habitacion (hasta 4)
 C 0xA2B2 las 8 cuentas de giro (F291) a cero
 C 0xA2BC los objetos 2, 4, 6 y 8
 C 0xA2C4 los 12 demonios
-C 0xA2C8 con aviso de pozo en el suelo...
+C 0xA2C8 con trampilla en el suelo...
 C 0xA2D7 ...empieza en el segundo hueco
 C 0xA2D9 activo?
 C 0xA2E0 en esta habitacion?
@@ -1070,7 +1070,7 @@ C 0xA4F5 entra donde esta el explorador?
 C 0xA4FC cambia
 L 0xA4FF recalcula                 Recalcula los avisos
 L 0xA50F sig_andan                 Siguiente demonio
-L 0xA51A salidas_torre             Quita a D la salida al exterior de las habitaciones 4, 0x0B, 0x11, 0x1E
+L 0xA51A salidas_al_reino          Quita a D la salida al exterior de las habitaciones 4, 0x0B, 0x11, 0x1E
 L 0xA536 persigue                  Un demonio que persigue: se acerca (IY+3 baja segun su tipo, 0xA9E6) y entra
 C 0xA536 su tipo
 C 0xA544 lo que avanza (0xA9E6)
@@ -1147,7 +1147,7 @@ C 0xA78B el explorador en el trono
 C 0xA79C X 0x6E
 C 0xA7A4 Y 0x5B
 C 0xA7AC quieto
-L 0xA7BA puerta_torre              El aviso de la puerta de la torre: la llave dibujada en 8 sitios (0xA7F0), uno cada 32 cuadros
+L 0xA7BA jarras_victoria           En el trono: los caracteres 0xE4-0xE7 (la jarra del genio) en 8 sitios (0xA7F0), uno cada 32 cuadros
 C 0xA7BA F1B9: cuantos quedan
 C 0xA7BF cada 32 cuadros
 C 0xA7C9 el sitio
@@ -1174,7 +1174,7 @@ C 0xA854 ...menos el mordisco
 C 0xA85A se acabo la salud
 C 0xA85E si no es la habitacion del pozo...
 C 0xA864 ...y el suelo esta libre...
-C 0xA86C ...queda la marca del pozo (0x20)
+C 0xA86C ...queda su esqueleto (0x20)
 C 0xA86E muriendo
 C 0xA873 los dos medios del explorador
 C 0xA87D el sonido de morir
@@ -1272,7 +1272,7 @@ C 0xAC59 0x90: suelo
 C 0xAC5A 0x91-0x9C: escalera de subir
 C 0xAC65 hasta 0xAF: se acaba
 C 0xAC6A hasta 0xEF: suelo
-C 0xAC6D 0xF0-0xF3: puertas de torre
+C 0xAC6D 0xF0-0xF3: puertas cerradas
 L 0xAC71 sale_proyectil            El proyectil sale por la salida C: a los demonios de la habitacion de al lado
 C 0xAC71 la salida en la tabla 0x886D
 C 0xAC79 las salidas al exterior no
@@ -1920,15 +1920,15 @@ C 0x98C0 ya
 C 0xA07A el siguiente demonio
 C 0xA07D 12
 C 0xA081 su suelo
-C 0xA086 0x21: no
-C 0xA08A 0x22: no
+C 0xA086 trampilla: no
+C 0xA08A alfombra: no
 C 0xA1E6 esta salida?
 C 0xA1EB la habitacion...
 C 0xA1EE ...de al lado
 C 0xA1F0 todos
 C 0xA1F2 sus tipos
 C 0xA1F8 a F1B6
-C 0x998C 0: los avisos
+C 0x998C 0: los suelos
 C 0x998F guarda
 C 0x9992 una habitacion
 C 0x9995 E = la habitacion
@@ -1987,7 +1987,7 @@ C 0x99F4 de suelo
 C 0x99F6 la habitacion
 C 0x99FA apuntado
 C 0x9A02 la habitacion al VDP
-C 0x9A06 los avisos
+C 0x9A06 las siguientes
 C 0x9A09 48 bytes por castillo
 C 0x9A0F el siguiente
 C 0x9A10 24?
@@ -2009,7 +2009,7 @@ C 0xA2C0 los 12 demonios
 C 0xA2C6 el primer hueco
 C 0xA2CB la habitacion
 C 0xA2CE su suelo
-C 0xA2D3 0x21?
+C 0xA2D3 trampilla?
 C 0xA5E2 el hueco
 C 0xA5E5 libre?
 C 0xA5ED su giro a cero

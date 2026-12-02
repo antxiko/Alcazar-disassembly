@@ -90,12 +90,7 @@ clean:
 # Necesitan PIL, numpy y lameenc: el python de Programs.
 PYIMG ?= /c/Users/Antxiko/AppData/Local/Programs/Python/Python313/python.exe
 imagenes: $(ROM)
-	$(PYIMG) tools/mapas.py docs/imagenes
-
-# La musica y los efectos largos, ejecutando el motor de la ROM. No se publican
-# (docs/audio esta en .gitignore): cada cual los genera con su ROM.
-musica: $(ROM)
-	$(PYIMG) tools/musica.py todas docs/audio
+	$(PYIMG) tools/imagenes.py docs/imagenes
 
 # La web: en el repositorio solo van las paginas en markdown; GitHub Pages las
 # convierte con Jekyll (tools/jekyll.py escribe su configuracion y plantillas).
@@ -109,4 +104,4 @@ web:
 	$(JEKYLL) build -s docs -d $(WORK)/_site
 	python3 tools/check_enlaces.py $(WORK)/_site
 
-.PHONY: imagenes musica web
+.PHONY: imagenes web
